@@ -154,4 +154,28 @@
     <string name="hidden_apps_label">Ẩn hoặc hiện ứng dụng…</string>
     <string name="hidden_apps_title">Ứng dụng hiện trên màn hình chính</string>
     <string name="tile_hide">Ẩn ứng dụng</string>
+
+    <string name="lunar_state">Âm lịch Việt Nam: %1$s</string>
+    <string name="ambient_state">Màu của app phủ lên hình nền: %1$s</string>
+    <string name="ambient_hint">Khi bật, app đang chọn sẽ nhuộm màu lên hình nền phía sau dock.</string>
+    <string name="dock_offset_label">Vị trí dock (dp, số dương là thấp xuống)</string>
+    <string name="dock_offset_hint">Hạ dock xuống nếu hàng app bên dưới còn lòi lên ở mép dưới màn hình.</string>
+    <string name="slideshow_state">Tự động đổi hình nền: %1$s</string>
+    <string name="slideshow_title">Đổi hình nền sau mỗi</string>
+    <string name="slideshow_every_minutes">%1$d phút</string>
+    <string name="slideshow_every_hours">%1$d giờ</string>
+    <string name="slideshow_active">Tự động đổi</string>
+    <string name="slideshow_no_pictures">Chưa có ảnh nào. Hãy thêm ảnh trước.</string>
+    <string name="order_label">Thứ tự ảnh</string>
+    <string name="order_shuffle">Ngẫu nhiên</string>
+    <string name="order_sequential">Lần lượt</string>
+    <string name="add_pictures_label">Thêm ảnh vào bộ sưu tập…</string>
+    <string name="add_pictures_title">Ảnh hình nền</string>
+    <string name="add_pictures_several">Chọn nhiều ảnh…</string>
+    <string name="add_pictures_folder">Chọn cả thư mục…</string>
+    <string name="add_pictures_clear">Xoá các ảnh đã thêm từ thiết bị</string>
+    <string name="pictures_added">Đã thêm %1$d ảnh</string>
+    <string name="pictures_none">Không tìm thấy ảnh nào</string>
+    <string name="pictures_cleared">Đã xoá %1$d ảnh</string>
+    <string name="wallpaper_importing">Đang thêm ảnh…</string>
 </resources>

@@ -188,6 +188,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** lunar_date: the lunisolar date under the date line, and the time zone it is computed for. */
     private TextView lunarDate;
     private boolean lunar;
+    private android.content.res.Resources lunarResources;
     private int lunarOffset;
     private TextView stats;
     private List<RaceWeekend.Race> raceCalendar;
@@ -541,6 +542,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lunarDate = findViewById(R.id.lunarDate);
         lunar = cfg.lunarDate;
         lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
+        // Vietnamese lunar calendar: the names are always Vietnamese (e.g. "2/9 âm lịch · Bính Ngọ"), whatever the TV's language.
+        if (lunar) {
+            android.content.res.Configuration vietnamese = new android.content.res.Configuration(getResources().getConfiguration());
+            vietnamese.setLocale(new Locale("vi"));
+            lunarResources = createConfigurationContext(vietnamese).getResources();
+        }
         if (lunar) lunarDate.setVisibility(View.VISIBLE);
         greetingName = cfg.greetingName;
         if (cfg.dateBelowClock) moveDateBelowClock();
@@ -649,6 +656,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
         // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
         int rowsBelowDock = cfg.rowsBelowDock;
+        // Launcher settings, Dock position: moves the dock row up (negative) or down (positive), so a row under it
+        // that peeks above the bottom edge can be pushed off the screen.
+        final int dockOffsetPx = Math.round(Math.max(Config.DOCK_OFFSET_MIN, Math.min(Config.DOCK_OFFSET_MAX,
+                getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getInt(Config.DOCK_OFFSET_KEY, 0))) * density);
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int h = b - t;
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
@@ -669,6 +680,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
+            if (MainActivity.this.dockRow) want = Math.max(0, want + dockOffsetPx);
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -2606,7 +2618,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             greeting.setTextColor(greetingColor);
         }
         if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
-        if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
+        if (lunar) lunarDate.setText(Lunar.today(lunarResources != null ? lunarResources : getResources(), lunarOffset));
     }
 
     // ---- race-weekend panel (a theme's race_calendar) -----------------------------------------------

@@ -42,6 +42,11 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] borderChoices = new TextView[3];
     private final TextView[] glossChoices = new TextView[2];
     private TextView showAllChoice;
+    private TextView lunarChoice, ambientChoice, slideshowChoice, addPicturesChoice;
+    private static final int[] DOCK_OFFSETS = {-30, -15, 0, 15, 30, 45, 60};
+    private final TextView[] dockOffsetChoices = new TextView[DOCK_OFFSETS.length];
+    private final TextView[] orderChoices = new TextView[2];
+    private static final int REQUEST_PICK_PICTURES = 4108, REQUEST_PICK_FOLDER = 4109;
     private TileStyle style;
     private static final int REQUEST_PICK_WALLPAPER = 4107;
     private TextView wallpaperChoice;
@@ -165,6 +170,45 @@ public final class LauncherSettingsActivity extends Activity {
             refresh();
         });
         findViewById(R.id.hiddenAppsChoice).setOnClickListener(v -> showAppVisibilityPicker());
+        lunarChoice = findViewById(R.id.lunarChoice);
+        lunarChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(Config.LUNAR_KEY, !choices.getBoolean(Config.LUNAR_KEY,
+                    getResources().getBoolean(R.bool.lunar_date))).apply();
+            changed();
+            refresh();
+        });
+        ambientChoice = findViewById(R.id.ambientChoice);
+        ambientChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(Config.AMBIENT_GLOW_KEY, !choices.getBoolean(Config.AMBIENT_GLOW_KEY,
+                    getResources().getBoolean(R.bool.ambient_glow))).apply();
+            changed();
+            refresh();
+        });
+        int[] dockOffsetIds = {R.id.dockoff0, R.id.dockoff1, R.id.dockoff2, R.id.dockoff3, R.id.dockoff4, R.id.dockoff5, R.id.dockoff6};
+        for (int i = 0; i < dockOffsetIds.length; i++) {
+            final int value = DOCK_OFFSETS[i];
+            dockOffsetChoices[i] = findViewById(dockOffsetIds[i]);
+            dockOffsetChoices[i].setOnClickListener(v -> {
+                choices.edit().putInt(Config.DOCK_OFFSET_KEY, value).apply();
+                changed();
+                refresh();
+            });
+        }
+        slideshowChoice = findViewById(R.id.slideshowChoice);
+        slideshowChoice.setOnClickListener(v -> showSlideshowPicker());
+        int[] orderIds = {R.id.order0, R.id.order1};
+        String[] orderValues = {WallpaperRotation.ORDER_SHUFFLE, WallpaperRotation.ORDER_SEQUENTIAL};
+        for (int i = 0; i < orderIds.length; i++) {
+            final String value = orderValues[i];
+            orderChoices[i] = findViewById(orderIds[i]);
+            orderChoices[i].setOnClickListener(v -> {
+                choices.edit().putString(Config.WALLPAPER_ORDER_KEY, value).apply();
+                changed();
+                refresh();
+            });
+        }
+        addPicturesChoice = findViewById(R.id.addPicturesChoice);
+        addPicturesChoice.setOnClickListener(v -> showAddPicturesMenu());
         // Mirror text alignment without globally opting the launcher into RTL. Numeric rows
         // still need explicit ordering in Android's no-supportsRtl compatibility mode.
         if (getResources().getBoolean(R.bool.rtl_menu_bar))
@@ -211,7 +255,9 @@ public final class LauncherSettingsActivity extends Activity {
                     .remove(Config.DOCK_OPACITY_KEY).remove(OpenOnStart.KEY)
                     .remove(TileStyle.KEY_SHAPE).remove(TileStyle.KEY_CORNER).remove(TileStyle.KEY_ICON_ONLY)
                     .remove(TileStyle.KEY_ICON_ZOOM).remove(TileStyle.KEY_BORDER).remove(TileStyle.KEY_GLOSS)
-                    .remove(LibraryApps.KEY_SHOW_ALL).commit();
+                    .remove(LibraryApps.KEY_SHOW_ALL).remove(Config.LUNAR_KEY).remove(Config.AMBIENT_GLOW_KEY)
+                    .remove(Config.WALLPAPER_MODE_KEY).remove(Config.WALLPAPER_INTERVAL_KEY)
+                    .remove(Config.WALLPAPER_ORDER_KEY).remove(Config.DOCK_OFFSET_KEY).commit();
             style = TileStyle.load(this);
             Config current = Config.load(this);
             columns = current.columns;
@@ -263,9 +309,9 @@ public final class LauncherSettingsActivity extends Activity {
                         return;
                     }
                     if (which == images.size() + 1) {
-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
+                        choices.edit().remove(Config.WALLPAPER_MODE_KEY).putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
                     } else {
-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
+                        choices.edit().remove(Config.WALLPAPER_MODE_KEY).putString(Config.WALLPAPER_CHOICE_KEY,
                                 images.get(which - 1).getName()).apply();
                     }
                     changed();
@@ -273,7 +319,7 @@ public final class LauncherSettingsActivity extends Activity {
                     refresh();
                 })
                 .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
-                    choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
+                    choices.edit().remove(Config.WALLPAPER_MODE_KEY).remove(Config.WALLPAPER_CHOICE_KEY).apply();
                     changed();
                     refresh();
                 })
@@ -302,6 +348,11 @@ public final class LauncherSettingsActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && data != null
+                && (requestCode == REQUEST_PICK_PICTURES || requestCode == REQUEST_PICK_FOLDER)) {
+            importPictures(requestCode, data);
+            return;
+        }
         if (requestCode != REQUEST_PICK_WALLPAPER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         final android.content.Context app = getApplicationContext();
@@ -314,12 +365,124 @@ public final class LauncherSettingsActivity extends Activity {
                     Toast.makeText(this, R.string.wallpaper_pick_failed, Toast.LENGTH_LONG).show();
                     return;
                 }
-                choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, name).apply();
+                choices.edit().remove(Config.WALLPAPER_MODE_KEY).putString(Config.WALLPAPER_CHOICE_KEY, name).apply();
                 changed();
                 Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
                 refresh();
             });
         }, "wallpaper-import").start();
+    }
+
+    /** "10 min" or "3 h": a slideshow interval for the settings row and the list. */
+    private String intervalLabel(int minutes) {
+        return minutes % 60 == 0 ? getString(R.string.slideshow_every_hours, minutes / 60)
+                : getString(R.string.slideshow_every_minutes, minutes);
+    }
+
+    /** Off, or how long each picture of the wallpapers folder stays; Home counts on its one-minute tick. */
+    private void showSlideshowPicker() {
+        int[] minutes = WallpaperRotation.INTERVAL_CHOICES;
+        String[] labels = new String[minutes.length + 1];
+        labels[0] = getString(R.string.off);
+        for (int i = 0; i < minutes.length; i++) labels[i + 1] = intervalLabel(minutes[i]);
+        boolean on = Config.WALLPAPER_SLIDESHOW.equals(choices.getString(Config.WALLPAPER_MODE_KEY, null));
+        int saved = WallpaperRotation.clampInterval(choices.getInt(Config.WALLPAPER_INTERVAL_KEY, 0));
+        int checked = 0;
+        if (on) for (int i = 0; i < minutes.length; i++) if (minutes[i] == saved) checked = i + 1;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.slideshow_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == 0) {
+                        choices.edit().remove(Config.WALLPAPER_MODE_KEY).apply();
+                    } else {
+                        File dir = Config.dir(this);
+                        if (WallpaperRotation.images(dir == null ? null : new File(dir, "wallpapers")).isEmpty()) {
+                            Toast.makeText(this, R.string.slideshow_no_pictures, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        choices.edit().putString(Config.WALLPAPER_MODE_KEY, Config.WALLPAPER_SLIDESHOW)
+                                .putInt(Config.WALLPAPER_INTERVAL_KEY, minutes[which - 1]).apply();
+                    }
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Several pictures, a whole folder, or clearing what was added: all of it lands in the wallpapers folder. */
+    private void showAddPicturesMenu() {
+        String[] labels = {getString(R.string.add_pictures_several), getString(R.string.add_pictures_folder),
+                getString(R.string.add_pictures_clear)};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.add_pictures_title)
+                .setItems(labels, (dialog, which) -> {
+                    if (which == 2) {
+                        int removed = WallpaperImport.clearPicked(getApplicationContext());
+                        changed();
+                        Toast.makeText(this, getString(R.string.pictures_cleared, removed), Toast.LENGTH_SHORT).show();
+                        refresh();
+                        return;
+                    }
+                    Intent pick = which == 0
+                            ? new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                                    .setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            : new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    try {
+                        startActivityForResult(pick, which == 0 ? REQUEST_PICK_PICTURES : REQUEST_PICK_FOLDER);
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        File dir = Config.dir(this);
+                        Toast.makeText(this, getString(R.string.wallpaper_pick_missing,
+                                dir == null ? "Android/data/" + getPackageName() + "/files/wallpapers"
+                                        : new File(dir, "wallpapers").getAbsolutePath()), Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Copies the chosen pictures (or the pictures of the chosen folder) into the wallpapers folder, then starts the slideshow. */
+    private void importPictures(int requestCode, Intent data) {
+        final android.content.Context app = getApplicationContext();
+        final List<Uri> picked = new ArrayList<>();
+        final Uri tree = requestCode == REQUEST_PICK_FOLDER ? data.getData() : null;
+        if (requestCode == REQUEST_PICK_PICTURES) {
+            if (data.getClipData() != null) {
+                for (int i = 0; i < data.getClipData().getItemCount() && picked.size() < WallpaperImport.KEEP; i++) {
+                    picked.add(data.getClipData().getItemAt(i).getUri());
+                }
+            } else if (data.getData() != null) {
+                picked.add(data.getData());
+            }
+        } else if (tree == null) {
+            return;
+        }
+        Toast.makeText(this, R.string.wallpaper_importing, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            List<Uri> uris = tree != null ? WallpaperImport.imagesInTree(app, tree) : picked;
+            int added = 0;
+            for (Uri uri : uris) if (WallpaperImport.save(app, uri) != null) added++;
+            final int count = added;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (count == 0) {
+                    Toast.makeText(this, R.string.pictures_none, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                SharedPreferences.Editor edit = choices.edit();
+                // The pictures were added to be rotated: turn the slideshow on, at the interval already chosen if any.
+                if (!Config.WALLPAPER_SLIDESHOW.equals(choices.getString(Config.WALLPAPER_MODE_KEY, null))) {
+                    edit.putString(Config.WALLPAPER_MODE_KEY, Config.WALLPAPER_SLIDESHOW)
+                            .putInt(Config.WALLPAPER_INTERVAL_KEY,
+                                    WallpaperRotation.clampInterval(choices.getInt(Config.WALLPAPER_INTERVAL_KEY, 0)));
+                }
+                edit.apply();
+                changed();
+                Toast.makeText(this, getString(R.string.pictures_added, count), Toast.LENGTH_SHORT).show();
+                refresh();
+            });
+        }, "wallpaper-import-many").start();
     }
 
     /** A picture's name for the list; one picked from the device shows when it was added instead of pick_<time>.jpg. */
@@ -467,6 +630,19 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < borderChoices.length; i++) borderChoices[i].setSelected(style.border == i);
         glossChoices[0].setSelected(!style.gloss);
         glossChoices[1].setSelected(style.gloss);
+        lunarChoice.setText(getString(R.string.lunar_state, getString(
+                choices.getBoolean(Config.LUNAR_KEY, getResources().getBoolean(R.bool.lunar_date)) ? R.string.on : R.string.off)));
+        ambientChoice.setText(getString(R.string.ambient_state, getString(
+                choices.getBoolean(Config.AMBIENT_GLOW_KEY, getResources().getBoolean(R.bool.ambient_glow)) ? R.string.on : R.string.off)));
+        int dockOffset = choices.getInt(Config.DOCK_OFFSET_KEY, 0);
+        for (int i = 0; i < dockOffsetChoices.length; i++) dockOffsetChoices[i].setSelected(dockOffset == DOCK_OFFSETS[i]);
+        boolean slideshow = Config.WALLPAPER_SLIDESHOW.equals(choices.getString(Config.WALLPAPER_MODE_KEY, null));
+        slideshowChoice.setText(getString(R.string.slideshow_state, slideshow
+                ? intervalLabel(WallpaperRotation.clampInterval(choices.getInt(Config.WALLPAPER_INTERVAL_KEY, 0)))
+                : getString(R.string.off)));
+        String order = choices.getString(Config.WALLPAPER_ORDER_KEY, WallpaperRotation.ORDER_SHUFFLE);
+        orderChoices[0].setSelected(!WallpaperRotation.ORDER_SEQUENTIAL.equals(order));
+        orderChoices[1].setSelected(WallpaperRotation.ORDER_SEQUENTIAL.equals(order));
         showAllChoice.setText(getString(R.string.show_all_state,
                 getString(LibraryApps.showAll(this) ? R.string.on : R.string.off)));
         for (int i = 0; i < rowChoices.length; i++) {
@@ -483,7 +659,8 @@ public final class LauncherSettingsActivity extends Activity {
         advancedChoice.setAlpha(animations ? 1f : 0.5f);
         String wallpaperCurrent = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
         wallpaperChoice.setText(getString(R.string.wallpaper_state,
-                "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
+                slideshow ? getString(R.string.slideshow_active)
+                : "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
                         : wallpaperCurrent != null ? wallpaperLabel(wallpaperCurrent)
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
@@ -497,7 +674,10 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains(OpenOnStart.KEY) || choices.contains(TileStyle.KEY_SHAPE)
                 || choices.contains(TileStyle.KEY_CORNER) || choices.contains(TileStyle.KEY_ICON_ONLY)
                 || choices.contains(TileStyle.KEY_ICON_ZOOM) || choices.contains(TileStyle.KEY_BORDER)
-                || choices.contains(TileStyle.KEY_GLOSS) || choices.contains(LibraryApps.KEY_SHOW_ALL);
+                || choices.contains(TileStyle.KEY_GLOSS) || choices.contains(LibraryApps.KEY_SHOW_ALL)
+                || choices.contains(Config.LUNAR_KEY) || choices.contains(Config.AMBIENT_GLOW_KEY)
+                || choices.contains(Config.WALLPAPER_MODE_KEY) || choices.contains(Config.WALLPAPER_INTERVAL_KEY)
+                || choices.contains(Config.WALLPAPER_ORDER_KEY) || choices.contains(Config.DOCK_OFFSET_KEY);
     }
 
     private void open(Intent intent) {

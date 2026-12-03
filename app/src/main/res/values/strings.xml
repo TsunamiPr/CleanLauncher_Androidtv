@@ -187,4 +187,28 @@
     <string name="hidden_apps_label">Hide or show apps…</string>
     <string name="hidden_apps_title">Apps shown on Home</string>
     <string name="tile_hide">Hide app</string>
+
+    <string name="lunar_state">Vietnamese lunar date: %1$s</string>
+    <string name="ambient_state">App colour over the wallpaper: %1$s</string>
+    <string name="ambient_hint">When on, the focused app tints the wallpaper behind the dock.</string>
+    <string name="dock_offset_label">Dock position (dp, positive is lower)</string>
+    <string name="dock_offset_hint">Lower the dock when the row under it still peeks above the bottom edge.</string>
+    <string name="slideshow_state">Change wallpaper automatically: %1$s</string>
+    <string name="slideshow_title">Change the wallpaper every</string>
+    <string name="slideshow_every_minutes">%1$d min</string>
+    <string name="slideshow_every_hours">%1$d h</string>
+    <string name="slideshow_active">Slideshow</string>
+    <string name="slideshow_no_pictures">There are no pictures yet. Add some first.</string>
+    <string name="order_label">Picture order</string>
+    <string name="order_shuffle">Shuffle</string>
+    <string name="order_sequential">In order</string>
+    <string name="add_pictures_label">Add pictures to the collection…</string>
+    <string name="add_pictures_title">Wallpaper pictures</string>
+    <string name="add_pictures_several">Choose several pictures…</string>
+    <string name="add_pictures_folder">Choose a folder…</string>
+    <string name="add_pictures_clear">Remove the pictures added from this device</string>
+    <string name="pictures_added">%1$d pictures added</string>
+    <string name="pictures_none">No pictures found</string>
+    <string name="pictures_cleared">%1$d pictures removed</string>
+    <string name="wallpaper_importing">Adding pictures…</string>
 </resources>

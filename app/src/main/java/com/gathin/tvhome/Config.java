@@ -45,6 +45,17 @@ final class Config {
     static final String ROWS_BELOW_DOCK_KEY = "rows_below_dock";
     static final String WALLPAPER_CHOICE_KEY = "wallpaper_choice";
     static final String DOCK_OPACITY_KEY = "dock_opacity";
+    /** On-TV switches (Launcher settings): the Vietnamese lunar date, and the focused app's colour over the wallpaper. */
+    static final String LUNAR_KEY = "lunar_date";
+    static final String AMBIENT_GLOW_KEY = "ambient_glow";
+    /** Wallpaper slideshow: mode "slideshow" turns every picture in the wallpapers folder into a rotation. */
+    static final String WALLPAPER_MODE_KEY = "wallpaper_mode";
+    static final String WALLPAPER_SLIDESHOW = "slideshow";
+    static final String WALLPAPER_INTERVAL_KEY = "wallpaper_interval_minutes";
+    static final String WALLPAPER_ORDER_KEY = "wallpaper_order_choice";
+    /** How far the dock row is moved from its usual place in dp; positive is lower on the screen. */
+    static final String DOCK_OFFSET_KEY = "dock_offset_dp";
+    static final int DOCK_OFFSET_MIN = -60, DOCK_OFFSET_MAX = 60;
     /**
      * Counts the changes made in Launcher settings. Home remembers the count it was built with and rebuilds on
      * resume when it differs, however the settings were left (see MainActivity#onResume).
@@ -438,7 +449,7 @@ final class Config {
         boolean advancedEffects = res.getBoolean(R.bool.advanced_effects);
         boolean shamsi = res.getBoolean(R.bool.shamsi_date);
         boolean lunar = res.getBoolean(R.bool.lunar_date);
-        int lunarOffset = -1;
+        int lunarOffset = 7;   // the Vietnamese calendar is computed for UTC+7 (the Chinese one for UTC+8)
         String greetingName = res.getString(R.string.greeting_name).trim();
         boolean moduleCards = res.getBoolean(R.bool.module_cards);
         boolean reducedMotion = res.getBoolean(R.bool.reduced_motion);
@@ -637,6 +648,8 @@ final class Config {
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
+        lunar = choices.getBoolean(LUNAR_KEY, lunar);
+        ambientGlow = choices.getBoolean(AMBIENT_GLOW_KEY, ambientGlow);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
@@ -665,6 +678,20 @@ final class Config {
             wallpapers.addAll(chosen);
             wallpaper = chosen.isEmpty() ? null : chosen.get(0);
             wallpaperEnabled = !chosen.isEmpty();
+        }
+        // Slideshow (Launcher settings, Wallpaper): every picture in the wallpapers folder rotates, at the interval
+        // chosen on the TV and in the chosen order, whatever the theme says. No pictures there leaves the above as it is.
+        if (WALLPAPER_SLIDESHOW.equals(choices.getString(WALLPAPER_MODE_KEY, null)) && dir != null) {
+            List<File> all = WallpaperRotation.images(new File(dir, "wallpapers"));
+            if (!all.isEmpty()) {
+                wallpapers.clear();
+                wallpapers.addAll(all);
+                wallpaper = all.get(0);
+                wallpaperEnabled = true;
+                rotationMinutes = WallpaperRotation.clampInterval(choices.getInt(WALLPAPER_INTERVAL_KEY, 0));
+                String chosenOrder = choices.getString(WALLPAPER_ORDER_KEY, null);
+                if (WallpaperRotation.validOrder(chosenOrder)) wallpaperOrder = chosenOrder;
+            }
         }
         // A festive skin comes only from a theme; config.xml has no festival.
         Festival festival = json == null ? Festival.NONE : Festival.parse(string(json, "festival", ""),
@@ -728,11 +755,12 @@ final class Config {
             SharedPreferences.Editor editor = choices.edit();
             if (!"absent".equals(token)) editor.remove("columns").remove("animations")
                     .remove("advanced_effects").remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY)
-                    .remove(DOCK_OPACITY_KEY);
+                    .remove(DOCK_OPACITY_KEY).remove(WALLPAPER_MODE_KEY);
             editor.putString(THEME_SIGNATURE_KEY, signature).commit();
         } else if (!seen.equals(signature)) {
             choices.edit().remove("columns").remove("animations").remove("advanced_effects")
                     .remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY).remove(DOCK_OPACITY_KEY)
+                    .remove(WALLPAPER_MODE_KEY)
                     .putString(THEME_SIGNATURE_KEY, signature).commit();
         }
     }

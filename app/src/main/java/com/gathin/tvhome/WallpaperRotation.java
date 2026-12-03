@@ -18,6 +18,15 @@ final class WallpaperRotation {
         return ORDER_SEQUENTIAL.equals(order) || ORDER_SHUFFLE.equals(order);
     }
 
+    /** Minutes between two pictures offered in Launcher settings; Home counts them on its one-minute tick. */
+    static final int[] INTERVAL_CHOICES = {1, 2, 5, 10, 15, 30, 60, 180};
+    static final int DEFAULT_INTERVAL = 10;
+
+    /** A saved slideshow interval kept inside what Home can run: 1 minute to a day, 10 when nothing valid is saved. */
+    static int clampInterval(int minutes) {
+        return minutes < 1 ? DEFAULT_INTERVAL : Math.min(minutes, 1440);
+    }
+
     static List<File> images(File directory) {
         List<File> result = new ArrayList<>();
         File[] entries = directory == null ? null : directory.listFiles();

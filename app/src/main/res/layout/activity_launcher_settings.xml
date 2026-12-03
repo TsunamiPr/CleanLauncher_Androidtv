@@ -231,9 +231,86 @@
             android:text="@string/hidden_apps_label" />
 
         <TextView
+            android:id="@+id/lunarChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="28dp" />
+
+        <TextView
+            android:id="@+id/ambientChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:text="@string/ambient_hint"
+            android:textColor="#FFACB8C1"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/dock_offset_label"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/dockoff0" style="@style/SettingsColumnChoice" android:text="-30" />
+            <TextView android:id="@+id/dockoff1" style="@style/SettingsColumnChoice" android:text="-15" />
+            <TextView android:id="@+id/dockoff2" style="@style/SettingsColumnChoice" android:text="0" />
+            <TextView android:id="@+id/dockoff3" style="@style/SettingsColumnChoice" android:text="+15" />
+            <TextView android:id="@+id/dockoff4" style="@style/SettingsColumnChoice" android:text="+30" />
+            <TextView android:id="@+id/dockoff5" style="@style/SettingsColumnChoice" android:text="+45" />
+            <TextView android:id="@+id/dockoff6" style="@style/SettingsColumnChoice" android:text="+60" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="@string/dock_offset_hint"
+            android:textColor="#FFACB8C1"
+            android:textSize="14sp" />
+
+        <TextView
             android:id="@+id/wallpaperChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp" />
+
+        <TextView
+            android:id="@+id/slideshowChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/order_label"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/order0" style="@style/SettingsColumnChoice" android:text="@string/order_shuffle" />
+            <TextView android:id="@+id/order1" style="@style/SettingsColumnChoice" android:text="@string/order_sequential" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/addPicturesChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="18dp" />
 
         <TextView
             android:id="@+id/animationsChoice"
