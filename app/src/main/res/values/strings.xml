@@ -211,4 +211,31 @@
     <string name="pictures_none">No pictures found</string>
     <string name="pictures_cleared">%1$d pictures removed</string>
     <string name="wallpaper_importing">Adding pictures…</string>
+    <!-- Wallpaper screen: one place for single picture, automatic change, order and adding pictures. -->
+    <string name="wp_title">Wallpaper</string>
+    <string name="wp_status">In use: %1$s</string>
+    <string name="wp_mode">Mode</string>
+    <string name="wp_mode_single">Single picture</string>
+    <string name="wp_mode_auto">Auto change</string>
+    <string name="wp_mode_off">Off</string>
+    <string name="wp_sum_single">Single picture</string>
+    <string name="wp_sum_auto">Auto change · every %1$s · %2$s</string>
+    <string name="wp_choose_single">Choose one picture as the wallpaper</string>
+    <string name="wp_collection">Collection · %1$d pictures</string>
+    <string name="wp_pick_device">Choose from device…</string>
+    <string name="wp_use_default">Theme default</string>
+    <string name="wp_add_several">Add several pictures</string>
+    <string name="wp_add_folder">Add a whole folder</string>
+    <string name="wp_clear">Remove added pictures</string>
+    <string name="wp_confirm_clear">Remove all pictures added from this device?</string>
+    <string name="wp_interval">Change the wallpaper every</string>
+    <string name="wp_order">Order</string>
+    <string name="wp_single_hint">To rotate several pictures, choose Auto change.</string>
+    <string name="wp_off_hint">The wallpaper is off. Choose Single picture or Auto change to show one again.</string>
+    <string name="wp_preview">Preview · picture %1$d / %2$d</string>
+    <string name="wp_empty">No pictures yet</string>
+    <string name="wp_set">Use as wallpaper</string>
+    <string name="wp_delete">Delete this picture</string>
+    <string name="wp_close">Close</string>
+    <string name="wp_viewer_caption">Picture %1$d / %2$d · use ‹ › for the others</string>
 </resources>

@@ -3,7 +3,7 @@
 Launcher tách từ dự án *cleanyourtv* (thư mục `launcher/`), giao diện giữ như mặc định, thêm:
 
 1. **Số app trên dock chỉnh được: 3 – 8** (cùng là số app mỗi hàng của lưới bên dưới).
-2. **Chọn hình nền từ máy**: Cài đặt launcher → Hình nền → *Chọn ảnh từ thiết bị…* (ảnh được thu nhỏ ≤ 1920 px và lưu trong bộ nhớ của launcher, giữ 12 ảnh gần nhất).
+2. **Chọn hình nền từ máy**: Cài đặt launcher → *Hình nền* mở một màn hình duy nhất (ảnh được thu nhỏ ≤ 1920 px, giữ 60 ảnh gần nhất).
 3. **Hình dạng và icon**: hình dạng ô (16:9 / 4:3 / vuông / tròn), độ bo góc, nội dung ô (banner hoặc chỉ icon), kích thước icon (bình thường / lớn / **lấp đầy hình dạng**).
 
 4. **Viền gương quanh ô app**: Cài đặt launcher → Viền ô ứng dụng (không / mỏng / dày) và Hiệu ứng gương (bật / tắt). Mặc định bật viền mỏng.
@@ -13,7 +13,7 @@ Giữ OK vào một ô còn có *Thêm vào dock / Thay bằng app khác* và *D
 
 6. **Âm lịch Việt Nam** dưới dòng ngày tháng (tính theo múi giờ UTC+7, luôn hiển thị tiếng Việt, ví dụ `13/11 âm lịch · Ất Tỵ`). Bật/tắt trong Cài đặt launcher → *Âm lịch Việt Nam*. Mặc định bật.
 7. **Bỏ màu app phủ lên hình nền** khi di chuyển giữa các icon: mặc định tắt; bật lại ở *Màu của app phủ lên hình nền*.
-8. **Hình nền tự đổi**: *Thêm ảnh vào bộ sưu tập…* (chọn nhiều ảnh hoặc cả thư mục, tối đa 60 ảnh) rồi *Tự động đổi hình nền* để chọn thời gian giữa 2 lần (1 phút – 3 giờ) và thứ tự (ngẫu nhiên / lần lượt). Muốn dùng một ảnh duy nhất thì chọn *Hình nền* → một ảnh, chế độ tự đổi sẽ tắt.
+8. **Màn hình Hình nền** có 3 chế độ: *Ảnh đơn* (chọn từ thiết bị hoặc từ bộ sưu tập), *Tự động đổi* (thêm nhiều ảnh / cả thư mục, thời gian giữa 2 lần 1 phút – 3 giờ, thứ tự ngẫu nhiên / lần lượt) và *Tắt*. Có ảnh thu nhỏ, khung xem trước, xem ảnh lớn (OK trên một ảnh) và xoá từng ảnh. Mọi thay đổi được lưu ngay.
 9. **Vị trí dock**: Cài đặt launcher → *Vị trí dock*, số dương là hạ dock xuống (ẩn hàng app lòi lên ở mép dưới), số âm là đẩy dock lên.
 
 ## Mở Cài đặt launcher

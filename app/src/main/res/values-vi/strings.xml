@@ -178,4 +178,31 @@
     <string name="pictures_none">Không tìm thấy ảnh nào</string>
     <string name="pictures_cleared">Đã xoá %1$d ảnh</string>
     <string name="wallpaper_importing">Đang thêm ảnh…</string>
+    <!-- Màn hình Hình nền: ảnh đơn, tự động đổi, thứ tự và thêm ảnh gói gọn trong một chỗ. -->
+    <string name="wp_title">Hình nền</string>
+    <string name="wp_status">Đang dùng: %1$s</string>
+    <string name="wp_mode">Chế độ</string>
+    <string name="wp_mode_single">Ảnh đơn</string>
+    <string name="wp_mode_auto">Tự động đổi</string>
+    <string name="wp_mode_off">Tắt</string>
+    <string name="wp_sum_single">Ảnh đơn</string>
+    <string name="wp_sum_auto">Tự động đổi · mỗi %1$s · %2$s</string>
+    <string name="wp_choose_single">Chọn một ảnh làm hình nền</string>
+    <string name="wp_collection">Bộ sưu tập · %1$d ảnh</string>
+    <string name="wp_pick_device">Chọn từ thiết bị…</string>
+    <string name="wp_use_default">Mặc định</string>
+    <string name="wp_add_several">Thêm nhiều ảnh</string>
+    <string name="wp_add_folder">Thêm cả thư mục</string>
+    <string name="wp_clear">Xoá ảnh đã thêm</string>
+    <string name="wp_confirm_clear">Xoá tất cả ảnh đã thêm từ thiết bị?</string>
+    <string name="wp_interval">Đổi hình nền sau mỗi</string>
+    <string name="wp_order">Thứ tự</string>
+    <string name="wp_single_hint">Muốn xoay vòng nhiều ảnh thì chọn chế độ “Tự động đổi”.</string>
+    <string name="wp_off_hint">Hình nền đang tắt. Chọn “Ảnh đơn” hoặc “Tự động đổi” để hiện lại.</string>
+    <string name="wp_preview">Xem trước · ảnh %1$d / %2$d</string>
+    <string name="wp_empty">Chưa có ảnh nào</string>
+    <string name="wp_set">Đặt làm hình nền</string>
+    <string name="wp_delete">Xoá ảnh này</string>
+    <string name="wp_close">Đóng</string>
+    <string name="wp_viewer_caption">Ảnh %1$d / %2$d · dùng nút ‹ › để xem ảnh khác</string>
 </resources>
