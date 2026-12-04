@@ -238,4 +238,10 @@
     <string name="wp_delete">Delete this picture</string>
     <string name="wp_close">Close</string>
     <string name="wp_viewer_caption">Picture %1$d / %2$d · use ‹ › for the others</string>
+    <string name="sharp_state">Sharper images (for boxes that look soft): %1$s</string>
+    <string name="display_info_state">Screen: %1$s</string>
+    <string name="display_info_title">Screen information</string>
+    <string name="display_info_body">Home draws at: %1$d×%2$d, %3$d dpi\nDisplay mode: %4$d×%5$d at %6$d Hz\nAndroid %7$s · %8$s</string>
+    <string name="display_info_scaled">Home draws at %1$d×%2$d but the box sends %3$d×%4$d, so the TV stretches the picture and text can look soft. Raise the box\'s UI resolution if it has that setting, or turn on Sharper images.</string>
+    <string name="display_info_native">The box sends the same size Home draws at, so nothing is stretched.</string>
 </resources>

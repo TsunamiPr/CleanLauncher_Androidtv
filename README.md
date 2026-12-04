@@ -14,6 +14,7 @@ Giữ OK vào một ô còn có *Thêm vào dock / Thay bằng app khác* và *D
 6. **Âm lịch Việt Nam** dưới dòng ngày tháng (tính theo múi giờ UTC+7, luôn hiển thị tiếng Việt, ví dụ `13/11 âm lịch · Ất Tỵ`). Bật/tắt trong Cài đặt launcher → *Âm lịch Việt Nam*. Mặc định bật.
 7. **Bỏ màu app phủ lên hình nền** khi di chuyển giữa các icon: mặc định tắt; bật lại ở *Màu của app phủ lên hình nền*.
 8. **Màn hình Hình nền** có 3 chế độ: *Ảnh đơn* (chọn từ thiết bị hoặc từ bộ sưu tập), *Tự động đổi* (thêm nhiều ảnh / cả thư mục, thời gian giữa 2 lần 1 phút – 3 giờ, thứ tự ngẫu nhiên / lần lượt) và *Tắt*. Có ảnh thu nhỏ, khung xem trước, xem ảnh lớn (OK trên một ảnh) và xoá từng ảnh. Mọi thay đổi được lưu ngay.
+9. **Box bị mờ so với TV?** Cài đặt launcher → *Thông tin màn hình* cho biết launcher vẽ ở độ phân giải nào và box xuất ra bao nhiêu (nếu xuất lớn hơn thì TV phải phóng to hình). *Hình ảnh nét hơn* bật hình nền màu 32-bit và nạp icon/banner ở độ phân giải cao.
 9. **Vị trí dock**: Cài đặt launcher → *Vị trí dock*, số dương là hạ dock xuống (ẩn hàng app lòi lên ở mép dưới), số âm là đẩy dock lên.
 
 ## Mở Cài đặt launcher

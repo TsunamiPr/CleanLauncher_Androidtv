@@ -436,6 +436,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         settingsKeycodes = cfg.settingsKeycodes;
         settingsKeyPanel = cfg.settingsKeyPanel;
         COLUMNS = cfg.columns;
+        ImageQuality.sharp = ImageQuality.load(this);
         TileStyle.current = TileStyle.load(this);   // shape, corners and icon size chosen in Launcher settings
         animations = cfg.animations;
         advancedEffects = cfg.animations && cfg.advancedEffects;

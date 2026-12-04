@@ -317,11 +317,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             // uniform_tiles draws the icon, so an app's banner is never loaded. A module card keeps its banner.
             if (!(uniformTiles && card == null)) {
                 banner = bundledBanner(appBanners.get(pkg));
-                if (banner == null) banner = iconTiles.contains(pkg) ? iconBanner(ri.loadIcon(pm)) : loadBanner(pm, ri);
+                if (banner == null) banner = iconTiles.contains(pkg) ? iconBanner(appIcon(pm, ri)) : loadBanner(pm, ri);
             }
             // The icon is only drawn (and sampled for the glow) when there is no banner, so a tile with a
             // banner skips loading and decoding it.
-            Drawable icon = banner == null ? ri.loadIcon(pm) : null;
+            Drawable icon = banner == null ? appIcon(pm, ri) : null;
             if (card != null) {
                 fresh.add(new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent));
             } else {
@@ -362,9 +362,27 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
+    /** The app's icon; with sharp images from its highest-density art instead of the one a low-dpi box would pick. */
+    private Drawable appIcon(PackageManager pm, ResolveInfo ri) {
+        if (ImageQuality.sharp) {
+            try {
+                int res = ri.activityInfo.icon != 0 ? ri.activityInfo.icon : ri.activityInfo.applicationInfo.icon;
+                if (res != 0) {
+                    Resources resources = pm.getResourcesForApplication(ri.activityInfo.applicationInfo);
+                    Drawable sharp = resources.getDrawableForDensity(res, DisplayMetrics.DENSITY_XXHIGH, null);
+                    if (sharp != null) return sharp;
+                }
+            } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
+                // fall back to the system's own pick
+            }
+        }
+        return ri.loadIcon(pm);
+    }
+
     /** icon_tiles: the app's icon centred on a dark banner-shaped tile, for apps whose own banner crops badly. */
     private Drawable iconBanner(Drawable icon) {
-        int w = 320, h = 180, side = 104;
+        int k = ImageQuality.sharp ? 2 : 1;   // sharp images: drawn twice as large, the tile scales it down smoothly
+        int w = 320 * k, h = 180 * k, side = 104 * k;
         android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas canvas = new android.graphics.Canvas(bmp);
         canvas.drawColor(0xFF15202B);
@@ -388,7 +406,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             try {
                 Resources resources = pm.getResourcesForApplication(ri.activityInfo.applicationInfo);
                 // Keep at least xhdpi detail rather than downsampling artwork before the focus zoom.
-                int density = Math.max(DisplayMetrics.DENSITY_XHIGH, ctx.getResources().getDisplayMetrics().densityDpi);
+                int density = Math.max(ImageQuality.sharp ? DisplayMetrics.DENSITY_XXHIGH : DisplayMetrics.DENSITY_XHIGH, ctx.getResources().getDisplayMetrics().densityDpi);
                 banner = resources.getDrawableForDensity(id, density, null);
             } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
             }

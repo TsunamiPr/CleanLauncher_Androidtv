@@ -42,7 +42,7 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] borderChoices = new TextView[3];
     private final TextView[] glossChoices = new TextView[2];
     private TextView showAllChoice;
-    private TextView lunarChoice, ambientChoice;
+    private TextView lunarChoice, ambientChoice, sharpChoice, displayInfoChoice;
     private static final int[] DOCK_OFFSETS = {-30, -15, 0, 15, 30, 45, 60};
     private final TextView[] dockOffsetChoices = new TextView[DOCK_OFFSETS.length];
     private TileStyle style;
@@ -175,6 +175,16 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
+        sharpChoice = findViewById(R.id.sharpChoice);
+        sharpChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(Config.IMAGE_SHARP_KEY, !choices.getBoolean(Config.IMAGE_SHARP_KEY, false)).apply();
+            changed();
+            refresh();
+        });
+        displayInfoChoice = findViewById(R.id.displayInfoChoice);
+        displayInfoChoice.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.display_info_title).setMessage(displayDetails())
+                .setPositiveButton(android.R.string.ok, null).show());
         ambientChoice = findViewById(R.id.ambientChoice);
         ambientChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(Config.AMBIENT_GLOW_KEY, !choices.getBoolean(Config.AMBIENT_GLOW_KEY,
@@ -239,7 +249,7 @@ public final class LauncherSettingsActivity extends Activity {
                     .remove(Config.DOCK_OPACITY_KEY).remove(OpenOnStart.KEY)
                     .remove(TileStyle.KEY_SHAPE).remove(TileStyle.KEY_CORNER).remove(TileStyle.KEY_ICON_ONLY)
                     .remove(TileStyle.KEY_ICON_ZOOM).remove(TileStyle.KEY_BORDER).remove(TileStyle.KEY_GLOSS)
-                    .remove(LibraryApps.KEY_SHOW_ALL).remove(Config.LUNAR_KEY).remove(Config.AMBIENT_GLOW_KEY)
+                    .remove(LibraryApps.KEY_SHOW_ALL).remove(Config.LUNAR_KEY).remove(Config.AMBIENT_GLOW_KEY).remove(Config.IMAGE_SHARP_KEY)
                     .remove(Config.WALLPAPER_MODE_KEY).remove(Config.WALLPAPER_INTERVAL_KEY)
                     .remove(Config.WALLPAPER_ORDER_KEY).remove(Config.DOCK_OFFSET_KEY).commit();
             style = TileStyle.load(this);
@@ -421,6 +431,9 @@ public final class LauncherSettingsActivity extends Activity {
         glossChoices[1].setSelected(style.gloss);
         lunarChoice.setText(getString(R.string.lunar_state, getString(
                 choices.getBoolean(Config.LUNAR_KEY, getResources().getBoolean(R.bool.lunar_date)) ? R.string.on : R.string.off)));
+        sharpChoice.setText(getString(R.string.sharp_state,
+                getString(choices.getBoolean(Config.IMAGE_SHARP_KEY, false) ? R.string.on : R.string.off)));
+        displayInfoChoice.setText(getString(R.string.display_info_state, displaySummary()));
         ambientChoice.setText(getString(R.string.ambient_state, getString(
                 choices.getBoolean(Config.AMBIENT_GLOW_KEY, getResources().getBoolean(R.bool.ambient_glow)) ? R.string.on : R.string.off)));
         int dockOffset = choices.getInt(Config.DOCK_OFFSET_KEY, 0);
@@ -444,6 +457,33 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
+    /** What the box really sends out (the display mode) next to what Home draws at (the window): a mismatch means the TV scales it. */
+    private int[] outputSize() {
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.graphics.Point real = new android.graphics.Point();
+        display.getRealSize(real);
+        android.view.Display.Mode mode = display.getMode();
+        return new int[]{Math.max(real.x, mode.getPhysicalWidth()), Math.max(real.y, mode.getPhysicalHeight())};
+    }
+
+    private String displaySummary() {
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        return m.widthPixels + "\u00D7" + m.heightPixels + " \u00B7 " + m.densityDpi + " dpi";
+    }
+
+    private String displayDetails() {
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        android.view.Display.Mode mode = display.getMode();
+        int[] out = outputSize();
+        String verdict = out[0] > m.widthPixels * 1.2f
+                ? getString(R.string.display_info_scaled, m.widthPixels, m.heightPixels, out[0], out[1])
+                : getString(R.string.display_info_native);
+        return getString(R.string.display_info_body, m.widthPixels, m.heightPixels, m.densityDpi,
+                mode.getPhysicalWidth(), mode.getPhysicalHeight(), Math.round(display.getRefreshRate()),
+                android.os.Build.VERSION.RELEASE, android.os.Build.MODEL) + "\n\n" + verdict;
+    }
+
     private boolean hasOnTvChoices() {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
@@ -452,7 +492,7 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains(TileStyle.KEY_CORNER) || choices.contains(TileStyle.KEY_ICON_ONLY)
                 || choices.contains(TileStyle.KEY_ICON_ZOOM) || choices.contains(TileStyle.KEY_BORDER)
                 || choices.contains(TileStyle.KEY_GLOSS) || choices.contains(LibraryApps.KEY_SHOW_ALL)
-                || choices.contains(Config.LUNAR_KEY) || choices.contains(Config.AMBIENT_GLOW_KEY)
+                || choices.contains(Config.LUNAR_KEY) || choices.contains(Config.AMBIENT_GLOW_KEY) || choices.contains(Config.IMAGE_SHARP_KEY)
                 || choices.contains(Config.WALLPAPER_MODE_KEY) || choices.contains(Config.WALLPAPER_INTERVAL_KEY)
                 || choices.contains(Config.WALLPAPER_ORDER_KEY) || choices.contains(Config.DOCK_OFFSET_KEY);
     }

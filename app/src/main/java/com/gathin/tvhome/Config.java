@@ -48,6 +48,7 @@ final class Config {
     /** On-TV switches (Launcher settings): the Vietnamese lunar date, and the focused app's colour over the wallpaper. */
     static final String LUNAR_KEY = "lunar_date";
     static final String AMBIENT_GLOW_KEY = "ambient_glow";
+    static final String IMAGE_SHARP_KEY = ImageQuality.KEY;
     /** Wallpaper slideshow: mode "slideshow" turns every picture in the wallpapers folder into a rotation. */
     static final String WALLPAPER_MODE_KEY = "wallpaper_mode";
     static final String WALLPAPER_SLIDESHOW = "slideshow";
@@ -650,6 +651,8 @@ final class Config {
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
         lunar = choices.getBoolean(LUNAR_KEY, lunar);
         ambientGlow = choices.getBoolean(AMBIENT_GLOW_KEY, ambientGlow);
+        // Sharp images: wallpapers in 32-bit colour (the theme/config default is 16-bit).
+        if (choices.getBoolean(IMAGE_SHARP_KEY, false)) wallpaperTrueColor = true;
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.

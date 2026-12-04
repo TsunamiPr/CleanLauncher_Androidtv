@@ -205,4 +205,10 @@
     <string name="wp_delete">Xoá ảnh này</string>
     <string name="wp_close">Đóng</string>
     <string name="wp_viewer_caption">Ảnh %1$d / %2$d · dùng nút ‹ › để xem ảnh khác</string>
+    <string name="sharp_state">Hình ảnh nét hơn (cho box bị mờ): %1$s</string>
+    <string name="display_info_state">Màn hình: %1$s</string>
+    <string name="display_info_title">Thông tin màn hình</string>
+    <string name="display_info_body">Launcher vẽ ở: %1$d×%2$d, %3$d dpi\nChế độ xuất hình: %4$d×%5$d, %6$d Hz\nAndroid %7$s · %8$s</string>
+    <string name="display_info_scaled">Launcher vẽ ở %1$d×%2$d nhưng box xuất %3$d×%4$d, nên TV phải phóng to hình và chữ có thể bị mờ. Hãy tăng độ phân giải giao diện của box nếu có mục đó, hoặc bật “Hình ảnh nét hơn”.</string>
+    <string name="display_info_native">Box xuất đúng kích thước launcher đang vẽ, không bị phóng to.</string>
 </resources>
